@@ -4,6 +4,13 @@ const THEMES={micro:'微觀奇兵',plants:'植感大餐',animals:'動物派對',
 let game,payload,profile,ready=false,entered=false,busy=false,theme='mixed',mode='learn',pending=null,dialogView='',savedRound=null,storageOK=true,audioCtx,angle=0,last=0,hovered=false,keyFocused=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let paused=reduced.matches,sound=true;
 let savedRecord=null;try{savedRecord=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(typeof savedRecord?.settings?.sound==='boolean')sound=savedRecord.settings.sound;}catch{storageOK=false;}
+if (window.bioTabletStorage) {
+  window.bioTabletStorage.onClear = () => {
+    if (savedRecord) delete savedRecord.round;
+    savedRound = null;
+    ready = false;
+  };
+}
 function save(){if(!ready)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:5,profile,round:game.active?game.export():savedRound,settings:{sound},savedAt:new Date().toISOString()}));storageOK=true;}catch{storageOK=false;}storageMessage();}
 function storageMessage(){$('storage-message').hidden=storageOK;$('storage-message').textContent='目前瀏覽器無法儲存進度；關閉或重新整理後，本次資料可能消失。';}
 function tone(kind){if(!sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioCtx??=new A();audioCtx.resume().catch(()=>{});const notes=kind==='wrong'?[330,294,262]:kind==='complete'?[523,659,784,1047]:[523,659,784];notes.forEach((f,i)=>{const at=audioCtx.currentTime+i*.08,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.025,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.2);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.22);o.onended=()=>{o.disconnect();g.disconnect();};});}catch{}}
@@ -43,7 +50,7 @@ function summary(){const accuracy=Math.round(game.correct/game.attempts*100),fir
 function chooseTheme(value){theme=value;document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===theme)));}
 function chooseMode(value){mode=value;$('learn-mode').setAttribute('aria-pressed',String(value==='learn'));$('challenge-mode').setAttribute('aria-pressed',String(value==='challenge'));}
 function showGame(){entered=true;$('entrance').hidden=true;document.body.classList.remove('at-entrance');$('game-shell').inert=false;$('game-shell').classList.add('screen-enter');hovered=keyFocused=false;render();$('pause').focus();window.scrollTo(0,0);}
-function startNew(t=theme,m=mode){if(!ready||busy)return;close();game.start(t,m);savedRound=null;save();showGame();feedback('新的研究開始了',`${THEMES[t]} · 共九張委託，每張正確提交兩次。可不限次更新餐桌樣本。`);}
+function startNew(t=theme,m=mode){if(!ready||busy)return;close();const student=window.BioGameSuite?.getStudent();if(student?.name)window.BioGameSuite.setTabletStudent(student,true);game.start(t,m);savedRound=null;save();showGame();feedback('新的研究開始了',`${THEMES[t]} · 共九張委託，每張正確提交兩次。可不限次更新餐桌樣本。`);}
 function confirmStart(){
   if(!ready||busy)return;
   const std = (window.BioGameSuite && window.BioGameSuite.getStudent()) || window.playerProfile;
@@ -72,7 +79,13 @@ function proceedStart(){
   }
 }
 function entrance(){if(busy)return;close();savedRound=game.active?game.export():null;save();entered=false;$('game-shell').inert=true;$('entrance').hidden=false;document.body.classList.add('at-entrance');render();$('enter-lab').focus();motionUI();}
-function resume(){if(!ready||busy)return;const s=savedRound||game.export();if(!game.restore(s)){savedRound=null;save();render();$('load-status').textContent='舊研究資料無法恢復，請開始新研究。';return;}savedRound=null;showGame();save();feedback('歡迎回到研究室','上次的委託、工作台與得分已恢復。');}
+function resume(){if(!ready||busy)return;
+  const suite=window.BioGameSuite;
+  if(suite&&!suite.getStudent().name){
+    suite.showLogin({gameTitle:'五界生物研究餐廳',hideUnit:true,onStart:resume});
+    return;
+  }
+  const s=savedRound||game.export();if(!game.restore(s)){savedRound=null;save();render();$('load-status').textContent='舊研究資料無法恢復，請開始新研究。';return;}savedRound=null;showGame();save();feedback('歡迎回到研究室','上次的委託、工作台與得分已恢復。');}
 let journalFilter='all',journalQuery='',journalPage=0;
 function journal(){if(!ready||busy)return;show(`<div class="dialog-tag">THE SPECIMEN NOTEBOOK</div><div class="journal-heading"><h2>五界樣本圖鑑</h2><span>已觀察 ${profile.seen.length} / 48 · 已鑑定 ${profile.studied.length} / 48</span></div><div class="journal-filters"><label>分類 <select id="journal-filter"><option value="all">全部生物 (48)</option><option value="studied">✓ 已鑑定完成 (${profile.studied.length})</option><option value="seen">👁️ 已觀察巡遊 (${profile.seen.length})</option><option value="unseen">❓ 待觀察探索 (${48-profile.seen.length})</option>${Object.entries(KINGDOMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>搜尋 <input id="journal-query" type="search" placeholder="輸入生物名稱" autocomplete="off"></label></div><div class="journal-grid" id="journal-grid"></div><div class="journal-pagination"><button class="subtle" id="journal-prev">← 上一頁</button><span id="journal-page"></span><button class="subtle" id="journal-next">下一頁 →</button></div><p class="journal-back">點選可查看樣本線索；在餐廳餐盤上菜巡遊即可解鎖「已觀察」，送交委託鑑定成功即可點亮「✓ 已鑑定」。</p>`,'journal','journal-dialog');$('journal-filter').value=journalFilter;$('journal-query').value=journalQuery;$('journal-filter').onchange=()=>{journalFilter=$('journal-filter').value;journalPage=0;renderJournal();};$('journal-query').oninput=()=>{journalQuery=$('journal-query').value;journalPage=0;renderJournal();};$('journal-prev').onclick=()=>{journalPage--;renderJournal();};$('journal-next').onclick=()=>{journalPage++;renderJournal();};renderJournal();}
 function renderJournal(){const q=journalQuery.trim();const list=payload.biology.species.filter(s=>{const isStudied=profile.studied.includes(s.name),isSeen=profile.seen.includes(s.name);if(q&&!s.name.includes(q))return false;if(journalFilter==='all')return true;if(journalFilter==='studied')return isStudied;if(journalFilter==='seen')return isSeen;if(journalFilter==='unseen')return !isSeen&&!isStudied;if(journalFilter===s.kingdom)return true;return true;});const pages=Math.max(1,Math.ceil(list.length/12));journalPage=Math.max(0,Math.min(journalPage,pages-1));$('journal-grid').innerHTML=list.slice(journalPage*12,journalPage*12+12).map(s=>{const isStudied=profile.studied.includes(s.name),isSeen=profile.seen.includes(s.name);const status=isStudied?'status-studied':isSeen?'status-seen':'status-unseen';const badgeText=isStudied?'✓ 已鑑定':isSeen?'已觀察 👁️':'待觀察';return `<button class="journal-card ${status}" data-journal="${esc(s.name)}" aria-label="${esc(s.name)}，${badgeText}"><span class="journal-badge">${badgeText}</span><div class="sprite-wrap">${sprite(s)}</div><h3>${esc(s.name)}</h3><small>${esc(KINGDOMS[s.kingdom])}</small></button>`;}).join('')||'<p class="no-results">沒有符合的樣本。</p>';$('journal-page').textContent=`${journalPage+1} / ${pages} 頁 · ${list.length} 種`;$('journal-prev').disabled=journalPage===0;$('journal-next').disabled=journalPage===pages-1;$('journal-grid').onclick=e=>{const b=e.target.closest('[data-journal]');if(b){const s=payload.biology.species.find(x=>x.name===b.dataset.journal);if(entered&&game.mode==='challenge')game.clue();specimen(s,{from:'journal'});save();}};}
