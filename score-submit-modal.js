@@ -537,7 +537,11 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-        margin-bottom: 12px;
+        align-items: end;
+        margin-bottom: 14px;
+      }
+      .bgs-row .bgs-form-group {
+        margin-bottom: 0;
       }
       .bgs-form-group {
         margin-bottom: 14px;
@@ -547,6 +551,7 @@
         display: block;
         font-size: 0.88rem;
         font-weight: 800;
+        line-height: 1.35;
         margin-bottom: 6px;
       }
       .bgs-input, .bgs-select {
