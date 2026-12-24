@@ -1,0 +1,81 @@
+.entrance .entrance-shade{background:linear-gradient(90deg,#082e29f7,#102e25dc 31%,transparent 70%)}
+.entrance .entrance-copy h1{font-weight:700;line-height:1.16;color:#fff6da;letter-spacing:.08em}
+.entrance .entrance-copy h2{color:#ffd680;font-weight:700}
+.entrance .entrance-description,.entrance .slice-label,.entrance .entrance-links button{font-size:13px;color:#fff7df;line-height:1.65}
+.entrance .theme-picker{gap:8px}
+.entrance .theme-picker button{position:relative;border-radius:12px;background:#102e2cd9;border:1px solid #bcd8bc69;color:white;font-size:16px;font-weight:bold;padding:10px 3px 10px 63px;min-height:68px;letter-spacing:.04em}
+.entrance .theme-picker button[aria-pressed=true]{background:#fff1cc;color:#153b31;border-color:#ffc35b;box-shadow:0 0 0 2px #ffa637}
+.entrance .theme-picker button small,.entrance .mode-picker small{color:inherit;font-size:12px;opacity:.92;letter-spacing:0}
+.entrance .menu-art{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:49px;height:49px;background-color:#fff7df;border-radius:50%;box-shadow:0 0 0 2px #bb874b}
+.entrance .mode-picker button{font-size:15px;color:#fff8de}
+.entrance .enter-button{background:linear-gradient(115deg,#ffdb85,#ffb451);color:#243b2c;font-size:18px;font-weight:bold;border-radius:12px;box-shadow:0 4px #ad5d23}
+.entrance .enter-button:hover{background:#ffe29c;color:#183829}
+#game-shell{background:radial-gradient(ellipse at 75% 0,#fff7de,transparent 70%),#e9eee3;color:#193830}
+#game-shell .topbar{background:#143f35;color:#fff6dc;border-bottom:3px solid #d09a55}
+#game-shell .topbar :is(h1,span,small,.subtle,.icon-button){color:#fff6dc}
+#game-shell .topbar .stats strong{color:#ffcf72}
+#game-shell .topbar button{border-color:#ffffff52;background:#ffffff0d;min-height:36px;font-size:12px;border-radius:8px}
+#game-shell .topbar button:hover{background:#43725b}
+#game-shell .orders-panel{padding-top:5px}
+#game-shell .intro,#game-shell .overall,#game-shell .scene-heading,#game-shell .bench-instruction{font-size:13px;color:#385747}
+#game-shell .order{border-radius:12px;background:#fffdf4;border:1px solid #bec9b6;box-shadow:0 3px 0 #37462e14;padding:12px 14px}
+#game-shell .order h3{font-size:19px;font-weight:bold;margin:6px 0}
+#game-shell .order p{font-size:15px;line-height:1.4;color:#31483d}
+#game-shell .order :is(.order-top,.order-bottom){font-size:12px}
+#game-shell .order.active{background:linear-gradient(120deg,#104838,#256352);border-color:#17523e;box-shadow:inset 5px 0 #ffc15b,0 5px 12px #143e3229}
+#game-shell .order.active :is(h3,p,.order-bottom,.order-top,.dots,.order-top span){color:#fff9e4}
+#game-shell .order.active :is(h3,.dots){color:#ffd279}
+#game-shell .order.active:after{background:#ffd279;color:#153c30;font-weight:bold}
+#game-shell .scene{border-radius:18px;border:3px solid #aa7641}
+#game-shell .plate-name{background:#153e35;color:#fffbee;border:1px solid #ffe3a4;border-radius:20px;font:700 14px/1.25 system-ui;letter-spacing:.03em;padding:4px 10px}
+#game-shell .plate:is(:focus-visible,:hover) .plate-name{background:#ffce68;color:#143d32}
+#game-shell .plate:is(:focus-visible,:hover) .plate-dish{box-shadow:0 0 0 4px #ffc854,0 0 18px #fff4ad}
+#game-shell .scene-caption{bottom:1%;background:none;padding:0;font:bold 13px system-ui;letter-spacing:.08em}
+#focus-tip{display:inline-block;background:#132f25eb;padding:4px 16px;border-radius:18px;color:#ffdf99}
+#game-shell .workbench{border-radius:15px;border:1px solid #bcb69c;padding:10px 14px;margin-top:12px;background:#fffbef}
+#game-shell .slot{border-radius:10px;background:#eeeadb;border:1px dashed #bdb99f;color:#736548}
+#game-shell .slot.filled{background:#fff9dd;border:1px solid #ae9457}
+#game-shell .slot.selected{border:2px solid #177558;background:#def1da}
+#game-shell .actions button,#game-shell .scene-controls button,.observation-layout button{font-size:14px;min-height:40px;border-radius:9px}
+#game-shell #submit:enabled{background:#ffbf50;color:#263629;border-color:#e39d36;box-shadow:0 3px #b97422;font-weight:bold}
+#game-shell #selection,#game-shell .feedback p,.observation-layout .dialog-note,.observation-layout .trait-list span{font-size:15px;line-height:1.55}
+.observation-layout .trait-list span{border-radius:8px;background:#e0eed8;color:#244d36}
+.observation-layout .specimen-sheet{background-color:#f5eacf}
+.finding{position:absolute;z-index:120;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:85%;background:#113e33f7;color:white;border:2px solid #ffd576;padding:9px 18px;border-radius:18px;box-shadow:0 7px 22px #24190955;pointer-events:none;font-size:16px;font-weight:bold}
+.finding b{color:#ffdc81;white-space:nowrap;font-size:20px}
+.finding.wrong{background:#623922}
+@media(prefers-reduced-motion:no-preference){
+.finding,.observation-layout .specimen-preview{animation:discover .32s ease-out}
+@keyframes discover{from{scale:.86;opacity:.3}70%{scale:1.04}}
+.entrance .theme-picker button{transition:translate .18s}
+.entrance .theme-picker button:hover{translate:0 -3px}
+}
+@media(max-width:1100px){
+#game-shell .topbar button{font-size:11px;padding:5px}
+#game-shell .plate-name{font-size:12px;padding:3px 6px}
+#game-shell .order{padding:10px}
+#game-shell .order p{font-size:14px}
+}
+@media(max-width:760px){
+.entrance .entrance-copy{width:92%}
+.entrance .theme-picker button{padding:7px 2px 7px 48px;font-size:14px}
+.entrance .menu-art{width:37px;height:37px;left:5px}
+.entrance .theme-picker button small,.entrance .mode-picker small{font-size:10px}
+#game-shell .scene-caption{display:none}
+#game-shell .plate-name{font-size:11px;padding:2px 4px}
+#game-shell .actions button{padding:6px;font-size:13px}
+.finding{font-size:13px}
+}
+.entrance .theme-picker .menu-art{mix-blend-mode:normal}
+body:has(#bgsTeacherPreviewBanner):not(.at-entrance) #game-shell{padding-top:32px}
+body:not(.at-entrance) #bgsTeacherPreviewBanner{position:absolute!important;top:1px!important;right:4px!important;padding:3px 9px!important}
+@media(min-width:761px) and (max-width:960px){
+#game-shell .scene{height:auto;aspect-ratio:1.5}
+#game-shell .plate{width:12%;height:22%}
+#game-shell .plate-name{font-size:11px;padding:2px 5px}
+#game-shell .scene-caption{bottom:0}
+#game-shell .topbar{height:110px}
+}
+@media(min-width:961px) and (max-height:900px){
+#game-shell .scene{height:clamp(315px,calc(100dvh - 425px),510px)}
+}

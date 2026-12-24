@@ -17,13 +17,35 @@ if (window.bioTabletStorage) {
 function save(){if(!ready)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:5,profile,round:game.active?game.export():savedRound,settings:{sound},savedAt:new Date().toISOString()}));storageOK=true;}catch{storageOK=false;}storageMessage();}
 function storageMessage(){$('storage-message').hidden=storageOK;$('storage-message').textContent='目前瀏覽器無法儲存進度；關閉或重新整理後，本次資料可能消失。';}
 function tone(kind){if(!sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioCtx??=new A();audioCtx.resume().catch(()=>{});const notes=kind==='wrong'?[330,294,262]:kind==='complete'?[523,659,784,1047]:[523,659,784];notes.forEach((f,i)=>{const at=audioCtx.currentTime+i*.08,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.025,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.2);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.22);o.onended=()=>{o.disconnect();g.disconnect();};});}catch{}}
-function artStyle(s){const a=BIO_ART[s.name];if(!a)return '';const url=globalThis.BIO_ASSET_URLS?.[a.atlas]||`assets/atlas-${a.atlas}.png`;if(a.crop){const {x,y,w,h}=a.crop;return `--atlas:url('${url}');--bs:${1536/w*100}% ${1024/h*100}%;--sx:${x/(1536-w)*100}%;--sy:${y/(1024-h)*100}%`;}return `--atlas:url('${url}');--bs:400% 200%;--sx:${a.cell%4*100/3}%;--sy:${Math.floor(a.cell/4)*100}%`;}
+function artStyle(s){const a=BIO_ART[s.name];if(!a)return '';const url=globalThis.BIO_ASSET_URLS?.[a.atlas]||`assets/atlas-${a.atlas}.webp`;if(a.crop){const {x,y,w,h}=a.crop;return `--atlas:url('${url}');--bs:${1536/w*100}% ${1024/h*100}%;--sx:${x/(1536-w)*100}%;--sy:${y/(1024-h)*100}%`;}return `--atlas:url('${url}');--bs:400% 200%;--sx:${a.cell%4*100/3}%;--sy:${Math.floor(a.cell/4)*100}%`;}
 function sprite(s,cls=''){return `<span class="sprite ${cls}" style="${artStyle(s)}" aria-hidden="true"></span>`;}
 function markSeen(s){if(!profile.seen.includes(s.name)){profile.seen.push(s.name);save();updateCollection();}}
 function updateCollection(){$('lobby-collection').textContent=profile.seen.length+' / '+payload.biology.species.length;}
 function applyDecor(){const d=BioCore.ITEMS.find(i=>i.id===profile.decor),p=BioCore.ITEMS.find(i=>i.id===profile.plate);document.documentElement.style.setProperty('--sage',d.color);document.documentElement.style.setProperty('--primary-green',d.color);document.documentElement.style.setProperty('--plate-edge',p.color);document.body.dataset.decor=profile.decor;document.body.dataset.plate=profile.plate;}
-function feedback(title,text,kind=''){const f=$('feedback');f.className='feedback '+kind;f.querySelector('strong').textContent=title;f.querySelector('p').textContent=text;f.querySelector('.feedback-symbol').textContent=kind==='wrong'?'↺':kind==='correct'?'✓':'✧';}
+
+document.querySelectorAll('.theme-picker button').forEach((btn,i)=>{
+ btn.insertAdjacentHTML('afterbegin',sprite({name:['香菇','腎蕨','螃蟹','蝴蝶'][i]},'menu-art'));
+});
+let resultTimeout;
+function showFinding(kind,title){
+ const scene=$('scene');
+ scene.querySelector('.finding')?.remove();
+ clearTimeout(resultTimeout);
+ if(!['correct','wrong'].includes(kind))return;
+ const note=document.createElement('div');
+ note.className='finding '+kind;
+ note.setAttribute('aria-hidden','true');
+ const stamp=document.createElement('b');
+ stamp.textContent=kind==='wrong'?'再觀察':title.includes('委託完成')?'完成！':'正確！';
+ const detail=document.createElement('span');
+ detail.textContent=kind==='wrong'?'樣本已保留，試試其他委託':title;
+ note.append(stamp,detail);
+ scene.append(note);
+ resultTimeout=setTimeout(()=>note.remove(),2400);
+}
+function feedback(title,text,kind=''){showFinding(kind,title);const f=$('feedback');f.className='feedback '+kind;f.querySelector('strong').textContent=title;f.querySelector('p').textContent=text;f.querySelector('.feedback-symbol').textContent=kind==='wrong'?'↺':kind==='correct'?'✓':'✧';}
 function render(){if(!ready)return;$('coins').textContent=profile.coins;$('sound-toggle').textContent='音效 '+(sound?'開':'關');$('sound-toggle').setAttribute('aria-pressed',String(sound));updateCollection();$('resume').hidden=!savedRound&&!game.active;if(!game.orders)return;$('score').textContent=game.score;$('combo').textContent='×'+game.combo;$('progress').textContent=game.done+' / 9';$('progress-fill').style.width=game.done/9*100+'%';$('capacity').textContent=game.belt.length+' / 7';$('theme-label').textContent=THEMES[game.theme];$('mode-label').textContent=game.mode==='learn'?'陪伴練習':'自主挑戰';$('footer-progress').textContent=`完成 ${game.done} / 9 張 · 已觀察 ${profile.seen.length} / 48 種 · 最高分 ${profile.best}`;
+ $('focus-tip').textContent=game.orders[game.orderIndex]?.concept ? '本次目標  ·  '+game.orders[game.orderIndex].concept : '點餐盤觀察樣本';
  $('orders').innerHTML=game.orders.map((o,i)=>o?`<button class="order ${game.orderIndex===i?'active':''}" data-order="${i}" aria-pressed="${game.orderIndex===i}" ${busy?'disabled':''}><span class="order-top"><span>${esc(THEMES[o.unit])}</span><span>${esc(o.difficulty)}</span></span><h3>${esc(o.concept||'生物研究')}</h3><p>${esc(o.text)}</p><span class="order-bottom"><span>正確提交 ${o.current} / 2</span><span class="dots">${'●'.repeat(o.current)+'○'.repeat(2-o.current)}</span></span></button>`:`<div class="order empty-order"><span class="order-top">RESEARCH COMPLETED</span><h3>本席研究完成</h3><p>這一席的委託都已完成，繼續探索其他研究。</p><span class="order-bottom seal">✓ 研究紀錄已收錄</span></div>`).join('');
  $('slots').innerHTML=Array.from({length:7},(_,i)=>{const s=game.belt[i];return `<button class="slot ${s?'filled':''} ${s?.uid===game.selected?'selected':''}" data-slot="${i}" aria-label="${s?esc(s.name)+'，選取樣本':'空槽位 '+(i+1)}" ${!s||busy?'disabled':''}>${s?sprite(s)+`<span class="slot-name">${esc(s.name)}</span>`:String(i+1).padStart(2,'0')}</button>`;}).join('');
  const s=game.belt.find(c=>c.uid===game.selected),o=game.orders[game.orderIndex];$('selection').textContent=s?`已選取 ${s.name} → ${o?.concept||'研究完成'}`:'從餐桌挑選你的第一份樣本';for(const id of ['submit','remove','clue'])$(id).disabled=!s||busy||!game.active;for(const id of ['shuffle','restart','shop','journal','timer','go-entrance'])$(id).disabled=busy;
